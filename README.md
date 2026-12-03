@@ -39,6 +39,19 @@ python3 -m compileall -q lambda_handler.py dashboard_api.py glue_etl.py
 
 The Python syntax check does not verify AWS integration. The Terraform configuration uses AWS provider 5.x and requires review before deployment.
 
+## ETL checks
+
+The Glue job normalizes timestamps to UTC, casts temperatures to numbers and rejects missing sensor IDs, invalid timestamps and non-finite temperatures before writing either output layer. Gold aggregates readings by sensor and one-minute window. Invalid batches stay in Bronze for investigation.
+
+Run the transform tests locally with Python 3.10 and Java 11 (Spark 3.3, matching Glue 4.0):
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+The tests don't need an AWS account. They cover timestamp normalization, invalid readings, required fields and per-minute aggregation. Append-mode replay and cross-run window reconciliation are still open issues.
+
 ## Scope and limitations
 
 This repository contains an earlier implementation of the architecture refactor, not a deployed or load-tested production system. The dashboard handler is supplied as a reference; its API Gateway resources are not provisioned. The Spectrum SQL requires a separately configured Glue catalog and Redshift role. The Glue job is defined but not scheduled, and bookmark processing is not enabled in this version; incremental processing and duplicate prevention require further work. The default VPC is used for the example.
