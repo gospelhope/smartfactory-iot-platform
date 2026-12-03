@@ -1,6 +1,6 @@
 # =============================================================================
-# ITC6670 Module 8 - SmartFactory infrastructure refactor
-# Based on the provided M8_Midterm_Bloated_Terraform.tf
+# SmartFactory IoT infrastructure refactor
+# Reference architecture for streaming sensor data and analytics.
 # =============================================================================
 
 terraform {
