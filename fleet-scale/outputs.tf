@@ -1,0 +1,10 @@
+output "stream_name" { value = aws_kinesis_stream.telemetry.name }
+output "lake_bucket" { value = aws_s3_bucket.lake.id }
+output "machine_table" { value = aws_dynamodb_table.state.name }
+output "api_endpoint" { value = aws_apigatewayv2_api.operations.api_endpoint }
+output "user_pool_id" { value = aws_cognito_user_pool.operators.id }
+output "client_id" { value = aws_cognito_user_pool_client.operators.id }
+output "glue_job" { value = aws_glue_job.etl.name }
+output "scheduler_function" { value = aws_lambda_function.function["scheduler"].function_name }
+output "ml_model" { value = try(aws_sagemaker_model.maintenance[0].name, null) }
+output "recovery_bucket" { value = try(aws_s3_bucket.recovery[0].id, null) }

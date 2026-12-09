@@ -1,0 +1,9 @@
+environment = "prod"
+region = "us-east-1"
+recovery_region = "us-west-2"
+shard_count = 16
+enable_recovery = true
+glue_workers = 10
+# Set real approved model artifact/image after training and validation.
+model_image_uri = ""
+model_artifact_uri = ""

@@ -1,0 +1,4 @@
+environment = "lab"
+shard_count = 1
+enable_recovery = false
+glue_workers = 2

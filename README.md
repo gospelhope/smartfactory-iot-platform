@@ -2,7 +2,13 @@
 
 A cost-conscious AWS architecture for streaming factory telemetry, maintaining current sensor state, and processing historical data for analytics.
 
-## Architecture
+## Fleet-scale architecture
+
+The newer [fleet-scale implementation](fleet-scale/README.md) extends the earlier 10,000-sensor design toward a 50-factory, 500,000-sensor fleet. It includes a separate Terraform root, Kinesis/Firehose ingestion, SSE-KMS lake storage, DynamoDB snapshots, Cognito-backed operational API, Glue ETL, optional SageMaker batch scoring, and optional cross-region recovery. This is a reference design with modeled throughput, not a production deployment.
+
+The original implementation below remains available for comparison. Use a separate Terraform state/workspace for each design.
+
+## Original architecture
 
 ```mermaid
 flowchart LR
