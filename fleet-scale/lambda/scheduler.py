@@ -4,14 +4,26 @@ import os
 import boto3
 
 
+def validate_partition(value, pattern):
+    if not isinstance(value, str):
+        raise ValueError('partition must be a string')
+    parsed = dt.datetime.strptime(value, pattern)
+    if parsed.strftime(pattern) != value:
+        raise ValueError('partition must use canonical UTC date format')
+    return value
+
+
 def handler(event, context):
     now = dt.datetime.now(dt.timezone.utc)
     action = event['action']
     bucket = os.environ['BUCKET']
     if action == 'hourly_etl':
         hour = (now - dt.timedelta(hours=1)).strftime('%Y/%m/%d/%H')
-        return boto3.client('glue').start_job_run(JobName=os.environ['GLUE_JOB'], Arguments={'--mode': 'hourly', '--window': event.get('window', hour)})['JobRunId']
+        window = validate_partition(event.get('window', hour), '%Y/%m/%d/%H')
+        return boto3.client('glue').start_job_run(JobName=os.environ['GLUE_JOB'], Arguments={'--mode': 'hourly', '--window': window})['JobRunId']
     day = event.get('day', (now - dt.timedelta(days=1)).strftime('%Y/%m/%d'))
+    if action in ('daily_features', 'daily_inference'):
+        day = validate_partition(day, '%Y/%m/%d')
     if action == 'daily_features':
         return boto3.client('glue').start_job_run(JobName=os.environ['GLUE_JOB'], Arguments={'--mode': 'daily', '--window': day})['JobRunId']
     if action == 'daily_inference':

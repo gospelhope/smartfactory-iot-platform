@@ -59,10 +59,12 @@ aws s3 ls "s3://$(terraform output -raw lake_bucket)/bronze/" --recursive
 
 Allow Firehose buffer delivery and Lambda processing before checking. Check CloudWatch logs and iterator age; send a synthetic temperature above 85 to exercise SNS after confirming the email subscription. A repeat can produce duplicate emails (standard SNS + at-least-once stream processing). For production, implement durable anomaly coalescing/outbox, per-machine thresholds and incident deduplication before enabling email at scale. The current state table holds one item per machine; it is not an anomaly history database. All raw data, including malformed messages, travels independently to Bronze. Invalid records are logged and skipped by stream processing; exhausted/expired records need replay from the archive. Conditional writes prevent stale snapshot windows from replacing newer data.
 
+Malformed envelopes, boolean timestamps/measurements, blank IDs, non-finite values and non-boolean snapshot flags are rejected. Retryable processing errors report the first failed sequence number; subsequent records are replayed by the event source. Scheduler overrides must be canonical UTC partitions (`YYYY/MM/DD/HH` for hourly ETL, `YYYY/MM/DD` for daily jobs); invalid dates are rejected before AWS API calls. Repeated daily inference job submission and durable alert deduplication remain production hardening tasks.
+
 Run local tests (mocked AWS clients, no credentials):
 
 ```sh
-python3 -m pip install boto3
+python3 -m pip install -r requirements-dev.txt
 python3 -m unittest discover -s tests -v
 ```
 

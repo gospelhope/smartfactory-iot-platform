@@ -10,16 +10,21 @@ from botocore.exceptions import ClientError
 
 def parse_envelope(payload):
     data = json.loads(payload, parse_float=Decimal)
-    readings = data['readings']
+    readings = data.get('readings') if isinstance(data, dict) else None
     if not isinstance(readings, list) or not 1 <= len(readings) <= 10:
         raise ValueError('expected 1-10 readings')
     for r in readings:
-        if not all(isinstance(r[k], str) and r[k] for k in ('machine_id', 'sensor_id')):
+        if not isinstance(r, dict):
+            raise ValueError('expected reading object')
+        if not all(isinstance(r.get(k), str) and r[k].strip() for k in ('machine_id', 'sensor_id')):
             raise ValueError('missing ID')
-        if not isinstance(r['ts'], int) or r['ts'] <= 0:
+        if type(r.get('ts')) is not int or r['ts'] <= 0:
             raise ValueError('invalid epoch seconds')
+        if 'snapshot' in r and type(r['snapshot']) is not bool:
+            raise ValueError('invalid snapshot flag')
         for k in ('temperature', 'vibration', 'pressure'):
-            if not isinstance(r[k], (int, Decimal)) or not math.isfinite(float(r[k])):
+            value = r.get(k)
+            if type(value) not in (int, Decimal) or not math.isfinite(float(value)):
                 raise ValueError('invalid measurement')
     return readings
 
@@ -61,7 +66,7 @@ def handler(event, context):
     for record in event['Records']:
         try:
             try:
-                readings = parse_envelope(base64.b64decode(record['kinesis']['data']))
+                readings = parse_envelope(base64.b64decode(record['kinesis']['data'], validate=True))
             except (ValueError, TypeError, KeyError, ArithmeticError) as exc:
                 print('invalid envelope:', type(exc).__name__)
                 continue  # raw payload is retained independently in Bronze
